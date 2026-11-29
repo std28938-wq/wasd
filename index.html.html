@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบจัดการ นศท. และกิจกรรมจิตอาสา</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            olive: {
+              950: '#0d150e',
+              900: '#172419',
+              800: '#1f341d',
+              700: '#2f4b2c',
+              600: '#3d6139',
+              500: '#4e7949',
+              200: '#c5d6c2',
+              100: '#e3ede1',
+              50: '#f5f8f4'
+            },
+            brass: {
+              600: '#8b6f23',
+              500: '#b59233',
+              400: '#d4b24c'
+            }
+          },
+          fontFamily: {
+            sans: ['Prompt', 'Sarabun', 'system-ui', 'sans-serif']
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Prompt', 'Sarabun', system-ui, sans-serif;
+      background-color: #eef2ec;
+      color: #172219;
+    }
+    .tactical-bg {
+      background-color: #1f341d;
+      background-image: radial-gradient(#3d6139 1px, transparent 1px);
+      background-size: 20px 20px;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: #f1f5f0;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #4e7949;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="tactical-bg text-white sticky top-0 z-30 shadow-lg border-b-2 border-brass-500">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/15 border border-brass-400/60 flex items-center justify-center font-extrabold text-brass-400 shadow">
+          นศท.
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight">ระบบจัดการนักศึกษาวิชาทหารและกิจกรรมจิตอาสา</h1>
+          <p class="text-xs text-olive-200">ชั้นปีที่ 1–5 • โครงสร้าง 2 หมวด หมวดละ 5 หมู่ • เช็คชื่อเช้า–เย็น</p>
+        </div>
+      </div>
+
+      <div id="userBar" class="hidden flex items-center gap-2.5 flex-wrap">
+        <div class="flex items-center gap-2 bg-black/25 border border-white/20 px-3 py-1.5 rounded-full text-xs sm:text-sm">
+          <span id="headerAvatarMini" class="w-6 h-6 rounded-full bg-olive-500 text-white font-bold flex items-center justify-center overflow-hidden text-xs"></span>
+          <span id="currentUserBadge" class="font-medium"></span>
+        </div>
+        <button type="button" onclick="logout()" class="px-3 py-1.5 rounded-lg bg-rose-600/90 hover:bg-rose-700 text-white text-xs font-semibold transition flex items-center gap-1.5">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>ออกจากระบบ</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTAINER ==================== -->
+  <main class="max-w-7xl w-full mx-auto px-4 py-6 flex-grow">
+
+    <!-- ==================== 1. AUTH SECTION ==================== -->
+    <section id="authSection" class="max-w-xl mx-auto my-4 bg-white border border-olive-200 rounded-2xl p-6 shadow-md">
+      <div class="flex gap-2 border-b border-slate-200 pb-3 mb-5">
+        <button type="button" id="tabLogin" onclick="switchAuthTab('login')" class="flex-1 py-2 px-4 rounded-xl text-sm font-bold bg-olive-700 text-white transition">
+          เข้าสู่ระบบ
+        </button>
+        <button type="button" id="tabRegister" onclick="switchAuthTab('register')" class="flex-1 py-2 px-4 rounded-xl text-sm font-semibold text-slate-600 hover:bg-olive-50 transition">
+          ลงทะเบียนใหม่
+        </button>
+      </div>
+
+      <!-- LOGIN FORM (รหัสนักศึกษาวิชาทหาร + รหัสผ่าน) -->
+      <form id="loginForm" onsubmit="handleLogin(event)" class="space-y-4">
+        <div>
+          <label class="block text-sm font-semibold mb-1">รหัสนักศึกษาวิชาทหาร</label>
+          <input type="text" id="loginCode" required placeholder="เช่น 6601001 หรือ 000001" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-olive-600" />
+        </div>
+        <div>
+          <label class="block text-sm font-semibold mb-1">รหัสผ่าน</label>
+          <input type="password" id="loginPassword" required placeholder="กรอกรหัสผ่าน" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-olive-600" />
+        </div>
+        <button type="submit" class="w-full py-2.5 bg-olive-700 hover:bg-olive-800 text-white font-bold rounded-xl shadow transition">
+          เข้าสู่ระบบ
+        </button>
+
+        <div class="pt-4 border-t border-dashed border-slate-200">
+          <p class="text-xs text-slate-500 font-semibold mb-2">เข้าสู่ระบบด่วน (รหัสผ่านเริ่มต้นทุกบัญชี: 1234):</p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="quickLogin('000001', '1234')" class="px-3 py-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold transition">
+              ผู้กำกับนักศึกษาวิชาทหาร (000001)
+            </button>
+            <button type="button" onclick="quickLogin('6601001', '1234')" class="px-3 py-1.5 rounded-lg bg-olive-100 hover:bg-olive-200 text-olive-900 border border-olive-200 text-xs font-semibold transition">
+              หัวหน้ากองร้อย (6601001)
+            </button>
+            <button type="button" onclick="quickLogin('6601002', '1234')" class="px-3 py-1.5 rounded-lg bg-olive-100 hover:bg-olive-200 text-olive-900 border border-olive-200 text-xs font-semibold transition">
+              หัวหน้าหมวด มว.1 (6601002)
+            </button>
+            <button type="button" onclick="quickLogin('6601003', '1234')" class="px-3 py-1.5 rounded-lg bg-olive-100 hover:bg-olive-200 text-olive-900 border border-olive-200 text-xs font-semibold transition">
+              หัวหน้าหมู่ มว.1 ม.1 (6601003)
+            </button>
+            <button type="button" onclick="quickLogin('6601004', '1234')" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 text-xs font-semibold transition">
+              นักศึกษาวิชาทหาร (6601004)
+            </button>
+          </div>
+        </div>
+      </form>
+
+      <!-- REGISTER FORM (รหัสนักศึกษาวิชาทหาร + รหัสผ่าน) -->
+      <form id="registerForm" class="hidden space-y-3" onsubmit="handleRegister(event)">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-semibold mb-1">รหัสนักศึกษาวิชาทหาร *</label>
+            <input type="text" id="regCode" required placeholder="เช่น 6601015" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-olive-600" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold mb-1">รหัสผ่าน *</label>
+            <input type="password" id="regPassword" required minlength="4" placeholder="ตั้งรหัสผ่าน (4 ตัวขึ้นไป)" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-olive-600" />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="block text-sm font-semibold mb-1">ชื่อ-นามสกุล *</label>
+            <input type="text" id="regName" required placeholder="เช่น นายสมชาย ใจดี" class="w-full px-3 py-2 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-olive-600" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold mb-1">ตำแหน่ง *</label>
+            <select id="regRole" onchange="toggleAffiliationFields()" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-olive-600">
+              <option value="นักศึกษาวิชาทหาร">นักศึกษาวิชาทหาร</option>
+              <option value="หัวหน้าหมู่">หัวหน้าหมู่</option>
+              <option value="หัวหน้าหมวด">หัวหน้าหมวด</option>
+              <option value="หัวหน้ากองร้อย">หัวหน้ากองร้อย</option>
+              <option value="ผู้กำกับนักศึกษาวิชาทหาร">ผู้กำกับนักศึกษาวิชาทหาร</option>
+            </select>
+          </div>
+          <div id="regYearField">
+            <label class="block text-sm font-semibold mb-1">ชั้นปี นศท. *</label>
+            <select id="regYear" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-olive-600">
+              <option value="1">ชั้นปีที่ 1</option>
+              <option value="2">ชั้นปีที่ 2</option>
+              <option value="3">ชั้นปีที่ 3</option>
+              <option value="4">ชั้นปีที่ 4</option>
+              <option value="5">ชั้นปีที่ 5</option>
+            </select>
+          </div>
+          <div id="regPlatoonField">
+            <label class="block text-sm font-semibold mb-1">สังกัดหมวด *</label>
+            <select id="regPlatoon" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-olive-600">
+              <option value="1">หมวดที่ 1</option>
+              <option value="2">หมวดที่ 2</option>
+            </select>
+          </div>
+          <div id="regSquadField">
+            <label class="block text-sm font-semibold mb-1">สังกัดหมู่ *</label>
+            <select id="regSquad" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white focus:outline-none focus:ring-2 focus:ring-olive-600">
+              <option value="1">หมู่ที่ 1</option>
+              <option value="2">หมู่ที่ 2</option>
+              <option value="3">หมู่ที่ 3</option>
+              <option value="4">หมู่ที่ 4</option>
+              <option value="5">หมู่ที่ 5</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="w-full py-2.5 bg-olive-700 hover:bg-olive-800 text-white font-bold rounded-xl shadow transition">
+          ลงทะเบียนและเข้าสู่ระบบ
+        </button>
+      </form>
+    </section>
+
+    <!-- ==================== 2. MAIN APP SECTION ==================== -->
+    <div id="appSection" class="hidden space-y-4">
+
+      <!-- TOP NAVIGATION BAR -->
+      <nav class="bg-white border border-olive-200 rounded-2xl p-2 shadow-sm flex flex-wrap gap-2">
+        <button type="button" id="navAttendance" onclick="switchPage('attendance')" class="px-4 py-2 rounded-xl text-sm font-bold bg-olive-700 text-white transition flex items-center gap-2">
+          <i class="fa-solid fa-clipboard-check"></i>
+          <span>เช็คชื่อ (เช้า–เย็น)</span>
+        </button>
+        <button type="button" id="navAddCadet" onclick="switchPage('addCadet')" class="hidden px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-olive-50 transition flex items-center gap-2">
+          <i class="fa-solid fa-user-plus"></i>
+          <span>เพิ่มรายชื่อ นศท.</span>
+        </button>
+        <button type="button" id="navVolunteer" onclick="switchPage('volunteer')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-olive-50 transition flex items-center gap-2">
+          <i class="fa-solid fa-hand-holding-heart"></i>
+          <span>กิจกรรมจิตอาสา (สูงสุด 5 รูป)</span>
+          <span id="pendingVolBadge" class="hidden px-2 py-0.5 text-xs rounded-full bg-amber-500 text-white font-bold">0</span>
+        </button>
+        <button type="button" id="navProfile" onclick="switchPage('profile')" class="px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-olive-50 transition flex items-center gap-2">
+          <i class="fa-solid fa-id-card"></i>
+          <span>โปรไฟล์ส่วนตัว</span>
+        </button>
+        <button type="button" id="navManage" onclick="switchPage('manage')" class="hidden px-4 py-2 rounded-xl text-sm font-semibold text-slate-600 hover:bg-olive-50 transition flex items-center gap-2">
+          <i class="fa-solid fa-users-gear"></i>
+          <span>จัดการรายชื่อ & นำเข้า Google Sheets</span>
+        </button>
+      </nav>
+
+      <!-- ==================== PAGE 1: ATTENDANCE ==================== -->
+      <section id="pageAttendance" class="bg-white border border-olive-200 rounded-2xl p-5 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold text-olive-900">ตารางเช็คชื่อนักศึกษาวิชาทหาร</h2>
+            <p class="text-xs text-slate-500">เรียงลำดับตามรหัสนักศึกษาวิชาทหารจากน้อยไปมาก</p>
+          </div>
+          <div class="flex items-center gap-2 bg-olive-50 p-1 rounded-xl border border-olive-200">
+            <button type="button" id="sessionMorningBtn" onclick="setSession('morning')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-olive-700 text-white transition">
+              รอบเช้า
+            </button>
+            <button type="button" id="sessionEveningBtn" onclick="setSession('evening')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white transition">
+              รอบเย็น
+            </button>
+          </div>
+        </div>
+
+        <!-- SUMMARY CARDS -->
+        <div id="attendanceStats" class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-4"></div>
+
+        <!-- FILTERS -->
+        <div class="flex flex-wrap items-center gap-3 bg-olive-50 border border-olive-200 rounded-xl p-3 mb-4 text-sm">
+          <div class="flex items-center gap-1.5">
+            <label class="text-xs font-semibold text-slate-600">กรองหมวด:</label>
+            <select id="filterPlatoon" onchange="renderAttendance()" class="px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs font-medium">
+              <option value="all">ทุกหมวด (1–2)</option>
+              <option value="1">หมวดที่ 1</option>
+              <option value="2">หมวดที่ 2</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <label class="text-xs font-semibold text-slate-600">กรองหมู่:</label>
+            <select id="filterSquad" onchange="renderAttendance()" class="px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs font-medium">
+              <option value="all">ทุกหมู่ (1–5)</option>
+              <option value="1">หมู่ที่ 1</option>
+              <option value="2">หมู่ที่ 2</option>
+              <option value="3">หมู่ที่ 3</option>
+              <option value="4">หมู่ที่ 4</option>
+              <option value="5">หมู่ที่ 5</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <label class="text-xs font-semibold text-slate-600">กรองชั้นปี:</label>
+            <select id="filterYear" onchange="renderAttendance()" class="px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs font-medium">
+              <option value="all">ทุกชั้นปี (1–5)</option>
+              <option value="1">ปี 1</option>
+              <option value="2">ปี 2</option>
+              <option value="3">ปี 3</option>
+              <option value="4">ปี 4</option>
+              <option value="5">ปี 5</option>
+              <option value="graduated">สำเร็จการฝึก (จบปี 5)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- TABLE -->
+        <div class="overflow-x-auto border border-olive-200 rounded-xl custom-scroll">
+          <table class="w-full text-left border-collapse min-w-[740px]">
+            <thead>
+              <tr class="bg-olive-50 text-olive-900 text-xs font-bold border-b border-olive-200">
+                <th class="py-3 px-3.5">รหัส นศท.</th>
+                <th class="py-3 px-3.5">ชื่อ-นามสกุล</th>
+                <th class="py-3 px-3.5">ตำแหน่ง</th>
+                <th class="py-3 px-3.5">ชั้นปี</th>
+                <th class="py-3 px-3.5">หมวด / หมู่</th>
+                <th class="py-3 px-3.5">สถานะ (<span id="sessionLabelText">รอบเช้า</span>)</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceBody" class="divide-y divide-slate-200 text-sm"></tbody>
+          </table>
+        </div>
+
+        <!-- FOOTER & CONFIRM BUTTON -->
+        <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <span id="attendancePermissionNote" class="text-xs text-slate-500"></span>
+          <button type="button" id="confirmAttendanceBtn" onclick="confirmAttendance()" class="px-4 py-2.5 bg-olive-700 hover:bg-olive-800 text-white text-sm font-bold rounded-xl shadow transition flex items-center gap-2">
+            <i class="fa-solid fa-check-circle"></i>
+            <span>ยืนยันบันทึกการมาเข้าเรียน</span>
+          </button>
+        </div>
+        <div id="confirmBanner" class="hidden mt-3 px-4 py-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold"></div>
+      </section>
+
+      <!-- ==================== PAGE: ADD CADET (LEADERS & DIRECTOR) ==================== -->
+      <section id="pageAddCadet" class="hidden bg-white border border-olive-200 rounded-2xl p-5 shadow-sm">
+        <div class="mb-4">
+          <h2 class="text-lg font-bold text-olive-900">เพิ่มรายชื่อนักศึกษาวิชาทหารเข้าสู่ระบบ</h2>
+          <p id="addCadetScopeNote" class="text-xs text-slate-600 mt-0.5"></p>
+        </div>
+
+        <form onsubmit="handleLeaderAddCadet(event)" class="bg-olive-50 border border-olive-200 rounded-xl p-4 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1">รหัสนักศึกษาวิชาทหาร *</label>
+              <input type="text" id="addCode" required placeholder="เช่น 6601020" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">ชื่อ-นามสกุล *</label>
+              <input type="text" id="addName" required placeholder="เช่น นายกิตติศักดิ์ รักเรียน" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">รหัสผ่านเริ่มต้น *</label>
+              <input type="text" id="addPassword" required minlength="4" value="1234" placeholder="ตั้งรหัสผ่านให้ นศท." class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">ตำแหน่ง *</label>
+              <select id="addRole" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">ชั้นปี นศท. *</label>
+              <select id="addYear" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm">
+                <option value="1">ชั้นปีที่ 1</option>
+                <option value="2">ชั้นปีที่ 2</option>
+                <option value="3">ชั้นปีที่ 3</option>
+                <option value="4">ชั้นปีที่ 4</option>
+                <option value="5">ชั้นปีที่ 5</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">สังกัดหมวด *</label>
+              <select id="addPlatoon" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm">
+                <option value="1">หมวดที่ 1</option>
+                <option value="2">หมวดที่ 2</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">สังกัดหมู่ *</label>
+              <select id="addSquad" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm">
+                <option value="1">หมู่ที่ 1</option>
+                <option value="2">หมู่ที่ 2</option>
+                <option value="3">หมู่ที่ 3</option>
+                <option value="4">หมู่ที่ 4</option>
+                <option value="5">หมู่ที่ 5</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="submit" class="px-4 py-2 bg-olive-700 hover:bg-olive-800 text-white text-sm font-bold rounded-xl shadow transition flex items-center gap-1.5">
+              <i class="fa-solid fa-plus-circle"></i>
+              <span>บันทึกรายชื่อ นศท.</span>
+            </button>
+            <span id="addCadetFeedback" class="text-xs font-bold text-emerald-700"></span>
+          </div>
+        </form>
+
+        <div class="mt-5">
+          <h3 class="text-sm font-bold text-olive-900 mb-2">รายชื่อ นศท. ในความรับผิดชอบของคุณ</h3>
+          <div class="overflow-x-auto border border-olive-200 rounded-xl custom-scroll">
+            <table class="w-full text-left border-collapse min-w-[620px]">
+              <thead>
+                <tr class="bg-olive-50 text-olive-900 text-xs font-bold border-b border-olive-200">
+                  <th class="py-2.5 px-3">รหัส นศท.</th>
+                  <th class="py-2.5 px-3">ชื่อ-นามสกุล</th>
+                  <th class="py-2.5 px-3">ตำแหน่ง</th>
+                  <th class="py-2.5 px-3">ชั้นปี</th>
+                  <th class="py-2.5 px-3">หมวด / หมู่</th>
+                </tr>
+              </thead>
+              <tbody id="leaderSubordinateBody" class="divide-y divide-slate-200 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================== PAGE 2: VOLUNTEER ==================== -->
+      <section id="pageVolunteer" class="hidden bg-white border border-olive-200 rounded-2xl p-5 shadow-sm">
+        <div class="mb-4">
+          <h2 class="text-lg font-bold text-olive-900">ระบบส่งและตรวจสอบกิจกรรมจิตอาสา</h2>
+          <p class="text-xs text-slate-500">แนบรูปภาพหลักฐานได้สูงสุด 5 รูปต่อรายการ • ผู้กำกับนักศึกษาวิชาทหารเป็นผู้ตรวจสอบอนุมัติ</p>
+        </div>
+
+        <form onsubmit="submitVolunteer(event)" class="bg-olive-50 border border-olive-200 rounded-xl p-4 mb-5 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold mb-1">ชื่อกิจกรรมจิตอาสา *</label>
+              <input type="text" id="volTitle" required placeholder="เช่น ทำความสะอาดพื้นที่สาธารณะ" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold mb-1">รายละเอียดเพิ่มเติม</label>
+              <input type="text" id="volDesc" placeholder="สถานที่ / จำนวนชั่วโมง / รายละเอียด" class="w-full px-3 py-2 border border-slate-300 rounded-xl bg-white text-sm" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold mb-1">เลือกรูปภาพหลักฐาน (<span id="volPhotoCount">0</span>/5 รูป)</label>
+            <input type="file" id="volPhotoInput" accept="image/*" multiple onchange="handleVolPhotosChange(event)" class="block w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3.5 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-olive-700 file:text-white hover:file:bg-olive-800 cursor-pointer" />
+          </div>
+          <div id="volPhotoPreview" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+
+          <button type="submit" class="px-4 py-2 bg-olive-700 hover:bg-olive-800 text-white text-sm font-bold rounded-xl shadow transition">
+            ส่งหลักฐานจิตอาสา
+          </button>
+        </form>
+
+        <div id="volunteerList" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== PAGE 3: PROFILE ==================== -->
+      <section id="pageProfile" class="hidden bg-white border border-olive-200 rounded-2xl p-5 shadow-sm">
+        <h2 class="text-lg font-bold text-olive-900 mb-4">โปรไฟล์ส่วนตัว</h2>
+
+        <div class="flex flex-wrap items-center gap-4 pb-5 border-b border-slate-200">
+          <div id="profileAvatarBox" class="w-24 h-24 rounded-full overflow-hidden border-4 border-olive-700 bg-olive-100 text-olive-900 flex items-center justify-center text-3xl font-extrabold shrink-0 shadow"></div>
+          <div>
+            <h3 id="profileName" class="text-xl font-bold text-slate-900"></h3>
+            <p id="profileMeta" class="text-xs sm:text-sm text-slate-600 mt-1"></p>
+            <label class="inline-flex items-center gap-1.5 mt-3 px-3.5 py-1.5 rounded-xl bg-olive-100 hover:bg-olive-200 text-olive-900 border border-olive-200 text-xs font-bold cursor-pointer transition">
+              <i class="fa-solid fa-camera"></i>
+              <span>แก้ไขรูปโปรไฟล์</span>
+              <input type="file" accept="image/*" class="hidden" onchange="updateProfileAvatar(event)" />
+            </label>
+          </div>
+        </div>
+
+        <div id="profileStats" class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-5"></div>
+
+        <h3 class="text-sm font-bold text-olive-900 mb-2.5">รูปภาพกิจกรรมจิตอาสาของฉัน</h3>
+        <div id="profilePhotos" class="grid grid-cols-2 sm:grid-cols-5 gap-2.5"></div>
+      </section>
+
+      <!-- ==================== PAGE 4: MANAGE (DIRECTOR ONLY) ==================== -->
+      <section id="pageManage" class="hidden bg-white border border-olive-200 rounded-2xl p-5 shadow-sm">
+        <div class="mb-4">
+          <h2 class="text-lg font-bold text-olive-900">จัดการรายชื่อ ตำแหน่ง เลื่อนชั้นปี และนำเข้าจาก Google Sheets</h2>
+          <p class="text-xs text-slate-500">สิทธิ์เฉพาะผู้กำกับนักศึกษาวิชาทหาร • เรียงตามรหัส นศท. จากน้อยไปมาก และแสดงรหัสผ่านต่อท้ายชื่อทุกคน</p>
+        </div>
+
+        <!-- GOOGLE SHEETS IMPORT -->
+        <div class="bg-olive-50 border border-olive-200 rounded-xl p-4 mb-5">
+          <h3 class="text-sm font-bold text-olive-900 mb-1">นำเข้ารายชื่อจาก Google Sheets</h3>
+          <p class="text-xs text-slate-600 mb-2">
+            คัดลอกแถวข้อมูลจาก Google Sheets มาวาง (คั่นด้วย Tab หรือจุลภาค):
+            <code class="bg-white px-1.5 py-0.5 rounded border border-olive-200 text-olive-800">รหัส นศท., ชื่อ-นามสกุล, รหัสผ่าน, ชั้นปี(1-5), หมวด(1-2), หมู่(1-5), ตำแหน่ง</code>
+          </p>
+          <textarea id="sheetsInput" rows="3" placeholder="6601010&#9;นายกล้าหาญ ชัยชนะ&#9;1234&#9;2&#9;1&#9;2&#9;นักศึกษาวิชาทหาร" class="w-full p-2.5 border border-slate-300 rounded-xl bg-white text-xs font-mono mb-2"></textarea>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" onclick="importFromGoogleSheets()" class="px-3.5 py-1.5 bg-olive-700 hover:bg-olive-800 text-white text-xs font-bold rounded-lg transition">
+              นำเข้ารายชื่อ
+            </button>
+            <span id="importMsg" class="text-xs font-semibold text-emerald-700"></span>
+          </div>
+        </div>
+
+        <!-- BULK PROMOTION BAR -->
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-olive-50 border border-olive-200 rounded-xl p-3 mb-3">
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" onclick="selectAllManageCadets(true)" class="px-3 py-1.5 bg-olive-100 hover:bg-olive-200 text-olive-900 border border-olive-200 rounded-lg text-xs font-bold transition">
+              เลือกทั้งหมด
+            </button>
+            <button type="button" onclick="selectAllManageCadets(false)" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 rounded-lg text-xs font-semibold transition">
+              ล้างการเลือก
+            </button>
+            <span id="selectedCountLabel" class="text-xs font-semibold text-slate-600 ml-1">เลือกแล้ว 0 คน</span>
+          </div>
+          <button type="button" onclick="promoteSelectedCadets()" class="px-4 py-1.5 bg-olive-700 hover:bg-olive-800 text-white rounded-lg text-xs font-bold shadow transition flex items-center gap-1.5">
+            <i class="fa-solid fa-graduation-cap"></i>
+            <span>เลื่อนชั้นปีที่เลือกขึ้นชั้นถัดไป</span>
+          </button>
+        </div>
+
+        <!-- ROSTER TABLE -->
+        <div class="overflow-x-auto border border-olive-200 rounded-xl custom-scroll">
+          <table class="w-full text-left border-collapse min-w-[780px]">
+            <thead>
+              <tr class="bg-olive-50 text-olive-900 text-xs font-bold border-b border-olive-200">
+                <th class="py-3 px-3 w-10">
+                  <input type="checkbox" id="selectAllCheckbox" onchange="selectAllManageCadets(this.checked)" title="เลือกทั้งหมด" class="rounded border-slate-300 text-olive-700 focus:ring-olive-600" />
+                </th>
+                <th class="py-3 px-3">รหัส นศท.</th>
+                <th class="py-3 px-3">ชื่อ-นามสกุล (และรหัสผ่าน)</th>
+                <th class="py-3 px-3">ชั้นปี</th>
+                <th class="py-3 px-3">หมวด / หมู่</th>
+                <th class="py-3 px-3">ตำแหน่ง</th>
+                <th class="py-3 px-3">จัดการ</th>
+              </tr>
+            </thead>
+            <tbody id="manageBody" class="divide-y divide-slate-200 text-sm"></tbody>
+          </table>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ==================== LIGHTBOX MODAL ==================== -->
+  <div id="lightbox" onclick="closeLightbox()" class="hidden fixed inset-0 z-50 bg-black/80 items-center justify-center p-4 cursor-zoom-out">
+    <img id="lightboxImg" src="" alt="ขยายรูปภาพ" class="max-w-[92vw] max-h-[88vh] rounded-xl shadow-2xl border border-white/20" />
+  </div>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    const STORAGE_KEY = "rotcs_system_no_email_v2";
+    const ROLES = [
+      "ผู้กำกับนักศึกษาวิชาทหาร",
+      "หัวหน้ากองร้อย",
+      "หัวหน้าหมวด",
+      "หัวหน้าหมู่",
+      "นักศึกษาวิชาทหาร"
+    ];
+    const STATUS_LABELS = {
+      present: "มา",
+      absent: "ขาด",
+      leave: "ลา",
+      late: "สาย",
+      unset: "ยังไม่เช็ค"
+    };
+
+    const SAMPLE_PHOTO_1 = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+        <rect width="400" height="300" fill="#2f4b2c"/>
+        <circle cx="200" cy="115" r="44" fill="#d4b24c" opacity="0.9"/>
+        <path d="M80 260 Q200 175 320 260 Z" fill="#4e7949"/>
+        <text x="200" y="282" font-family="sans-serif" font-size="16" font-weight="bold" fill="#ffffff" text-anchor="middle">กิจกรรมจิตอาสาพัฒนาชุมชน</text>
+      </svg>`
+    );
+
+    const SAMPLE_PHOTO_2 = "data:image/svg+xml;utf8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300">
+        <rect width="400" height="300" fill="#1f341d"/>
+        <rect x="90" y="70" width="220" height="130" rx="14" fill="#3d6139" stroke="#d4b24c" stroke-width="3"/>
+        <text x="200" y="142" font-family="sans-serif" font-size="18" font-weight="bold" fill="#ffffff" text-anchor="middle">หลักฐานภาพถ่ายปฏิบัติงาน</text>
+        <text x="200" y="245" font-family="sans-serif" font-size="14" fill="#c5d6c2" text-anchor="middle">ศูนย์ฝึกนักศึกษาวิชาทหาร</text>
+      </svg>`
+    );
+
+    const DEFAULT_STATE = {
+      currentUserId: null,
+      session: "morning",
+      lastConfirm: {
+        morning: { by: "ผู้กำกับ นศท. สมชาย พิทักษ์ (ผู้กำกับนักศึกษาวิชาทหาร)", at: "08:15" },
+        evening: null
+      },
+      users: [
+        {
+          id: "u-dir",
+          code: "000001",
+          password: "1234",
+          name: "ผู้กำกับ นศท. สมชาย พิทักษ์",
+          role: "ผู้กำกับนักศึกษาวิชาทหาร",
+          year: null,
+          graduated: false,
+          platoon: null,
+          squad: null,
+          avatar: null,
+          attendance: { morning: "unset", evening: "unset" }
+        },
+        {
+          id: "u-co",
+          code: "6601001",
+          password: "1234",
+          name: "นายธนกร เดชะ",
+          role: "หัวหน้ากองร้อย",
+          year: 4,
+          graduated: false,
+          platoon: 1,
+          squad: 1,
+          avatar: null,
+          attendance: { morning: "present", evening: "unset" }
+        },
+        {
+          id: "u-pl1",
+          code: "6601002",
+          password: "1234",
+          name: "นายภูมิพัฒน์ รักษ์ชาติ",
+          role: "หัวหน้าหมวด",
+          year: 3,
+          graduated: false,
+          platoon: 1,
+          squad: 1,
+          avatar: null,
+          attendance: { morning: "present", evening: "unset" }
+        },
+        {
+          id: "u-sq11",
+          code: "6601003",
+          password: "1234",
+          name: "นายวรเมธ กล้าแกร่ง",
+          role: "หัวหน้าหมู่",
+          year: 2,
+          graduated: false,
+          platoon: 1,
+          squad: 1,
+          avatar: null,
+          attendance: { morning: "present", evening: "unset" }
+        },
+        {
+          id: "u-c1",
+          code: "6601004",
+          password: "1234",
+          name: "นายภาคิน วีระชัย",
+          role: "นักศึกษาวิชาทหาร",
+          year: 1,
+          graduated: false,
+          platoon: 1,
+          squad: 1,
+          avatar: null,
+          attendance: { morning: "present", evening: "unset" }
+        },
+        {
+          id: "u-c2",
+          code: "6601005",
+          password: "1234",
+          name: "นายกิตติภพ สุขสวัสดิ์",
+          role: "นักศึกษาวิชาทหาร",
+          year: 2,
+          graduated: false,
+          platoon: 1,
+          squad: 2,
+          avatar: null,
+          attendance: { morning: "late", evening: "unset" }
+        },
+        {
+          id: "u-pl2",
+          code: "6602001",
+          password: "1234",
+          name: "นายณัฐพล บุญมี",
+          role: "หัวหน้าหมวด",
+          year: 5,
+          graduated: false,
+          platoon: 2,
+          squad: 1,
+          avatar: null,
+          attendance: { morning: "present", evening: "unset" }
+        },
+        {
+          id: "u-c3",
+          code: "6602002",
+          password: "1234",
+          name: "นายชยุตม์ วงศ์สุวรรณ",
+          role: "นักศึกษาวิชาทหาร",
+          year: 3,
+          graduated: false,
+          platoon: 2,
+          squad: 4,
+          avatar: null,
+          attendance: { morning: "leave", evening: "unset" }
+        }
+      ],
+      volunteers: [
+        {
+          id: "v-101",
+          userId: "u-c1",
+          userName: "นายภาคิน วีระชัย",
+          userCode: "6601004",
+          title: "จิตอาสาทำความสะอาดลานวัดและปลูกต้นไม้",
+          desc: "ปฏิบัติงานร่วมกับชุมชน 4 ชั่วโมง ณ วัดใกล้สถานศึกษา",
+          photos: [SAMPLE_PHOTO_1, SAMPLE_PHOTO_2],
+          status: "pending",
+          createdAt: "24/11/2569"
+        },
+        {
+          id: "v-100",
+          userId: "u-sq11",
+          userName: "นายวรเมธ กล้าแกร่ง",
+          userCode: "6601003",
+          title: "อำนวยความสะดวกจราจรหน้าสถานศึกษาช่วงเช้า",
+          desc: "ดูแลความปลอดภัยนักเรียนข้ามทางม้าลาย 3 ชั่วโมง",
+          photos: [SAMPLE_PHOTO_2],
+          status: "approved",
+          createdAt: "20/11/2569"
+        }
+      ]
+    };
+
+    let state = loadState();
+    let draftPhotos = [];
+    let selectedManageIds = new Set();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = { ...structuredClone(DEFAULT_STATE), ...JSON.parse(raw) };
+        parsed.users = (parsed.users || []).map((u) => ({
+          ...u,
+          graduated: Boolean(u.graduated)
+        }));
+        return parsed;
+      } catch {
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn("Storage quota exceeded", e);
+      }
+    }
+
+    function getCurrentUser() {
+      return state.users.find((u) => u.id === state.currentUserId) || null;
+    }
+
+    function sortByCodeAsc(list) {
+      return [...list].sort((a, b) =>
+        String(a.code).localeCompare(String(b.code), undefined, { numeric: true, sensitivity: "base" })
+      );
+    }
+
+    function formatYearLabel(user) {
+      if (user.role === "ผู้กำกับนักศึกษาวิชาทหาร") return "-";
+      if (user.graduated) return "สำเร็จการฝึก (จบปี 5)";
+      return `ปี ${user.year ?? "-"}`;
+    }
+
+    // แสดงรหัสผ่านต่อท้ายชื่อเฉพาะเมื่อผู้ใช้งานปัจจุบันมียศเป็น ผู้กำกับนักศึกษาวิชาทหาร เท่านั้น
+    function formatDisplayName(targetUser, actorUser = getCurrentUser()) {
+      const safeName = escapeHtml(targetUser?.name || "");
+      if (actorUser && actorUser.role === "ผู้กำกับนักศึกษาวิชาทหาร" && targetUser?.password) {
+        return `${safeName} <span class="text-xs font-semibold text-amber-800 bg-amber-100/90 border border-amber-300 px-1.5 py-0.5 rounded ml-1">(รหัสผ่าน: ${escapeHtml(targetUser.password)})</span>`;
+      }
+      return safeName;
+    }
+
+    function formatDisplayNamePlain(targetUser, actorUser = getCurrentUser()) {
+      const baseName = targetUser?.name || "";
+      if (actorUser && actorUser.role === "ผู้กำกับนักศึกษาวิชาทหาร" && targetUser?.password) {
+        return `${baseName} (รหัสผ่าน: ${targetUser.password})`;
+      }
+      return baseName;
+    }
+
+    // AUTH
+    function switchAuthTab(tab) {
+      const loginBtn = document.getElementById("tabLogin");
+      const regBtn = document.getElementById("tabRegister");
+      loginBtn.className = tab === "login"
+        ? "flex-1 py-2 px-4 rounded-xl text-sm font-bold bg-olive-700 text-white transition"
+        : "flex-1 py-2 px-4 rounded-xl text-sm font-semibold text-slate-600 hover:bg-olive-50 transition";
+      regBtn.className = tab === "register"
+        ? "flex-1 py-2 px-4 rounded-xl text-sm font-bold bg-olive-700 text-white transition"
+        : "flex-1 py-2 px-4 rounded-xl text-sm font-semibold text-slate-600 hover:bg-olive-50 transition";
+
+      document.getElementById("loginForm").classList.toggle("hidden", tab !== "login");
+      document.getElementById("registerForm").classList.toggle("hidden", tab !== "register");
+      toggleAffiliationFields();
+    }
+
+    function toggleAffiliationFields() {
+      const role = document.getElementById("regRole").value;
+      const isDirector = role === "ผู้กำกับนักศึกษาวิชาทหาร";
+      document.getElementById("regYearField").classList.toggle("hidden", isDirector);
+      document.getElementById("regPlatoonField").classList.toggle("hidden", isDirector);
+      document.getElementById("regSquadField").classList.toggle("hidden", isDirector);
+    }
+
+    function quickLogin(code, password) {
+      document.getElementById("loginCode").value = code;
+      document.getElementById("loginPassword").value = password;
+      document.getElementById("loginForm").requestSubmit();
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const code = document.getElementById("loginCode").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const found = state.users.find(
+        (u) => String(u.code).trim() === code && u.password === password
+      );
+      if (!found) {
+        alert("รหัสนักศึกษาวิชาทหารหรือรหัสผ่านไม่ถูกต้อง");
+        return;
+      }
+      state.currentUserId = found.id;
+      saveState();
+      renderApp();
+    }
+
+    function handleRegister(e) {
+      e.preventDefault();
+      const code = document.getElementById("regCode").value.trim();
+      const password = document.getElementById("regPassword").value;
+      const name = document.getElementById("regName").value.trim();
+      const role = document.getElementById("regRole").value;
+
+      if (state.users.some((u) => String(u.code).trim() === code)) {
+        alert("รหัสนักศึกษาวิชาทหารนี้มีอยู่ในระบบแล้ว");
+        return;
+      }
+
+      const isDirector = role === "ผู้กำกับนักศึกษาวิชาทหาร";
+      const newUser = {
+        id: "u-" + Date.now(),
+        code,
+        password,
+        name,
+        role,
+        year: isDirector ? null : Number(document.getElementById("regYear").value),
+        graduated: false,
+        platoon: isDirector ? null : Number(document.getElementById("regPlatoon").value),
+        squad: isDirector ? null : Number(document.getElementById("regSquad").value),
+        avatar: null,
+        attendance: { morning: "unset", evening: "unset" }
+      };
+
+      state.users.push(newUser);
+      state.currentUserId = newUser.id;
+      saveState();
+      renderApp();
+    }
+
+    function logout() {
+      state.currentUserId = null;
+      selectedManageIds.clear();
+      saveState();
+      renderApp();
+    }
+
+    // NAVIGATION
+    function renderApp() {
+      const user = getCurrentUser();
+      const authSec = document.getElementById("authSection");
+      const appSec = document.getElementById("appSection");
+      const userBar = document.getElementById("userBar");
+
+      if (!user) {
+        authSec.classList.remove("hidden");
+        appSec.classList.add("hidden");
+        userBar.classList.add("hidden");
+        return;
+      }
+
+      authSec.classList.add("hidden");
+      appSec.classList.remove("hidden");
+      userBar.classList.remove("hidden");
+
+      const miniAv = document.getElementById("headerAvatarMini");
+      miniAv.innerHTML = user.avatar
+        ? `<img src="${user.avatar}" class="w-full h-full object-cover" />`
+        : escapeHtml(user.name.slice(0, 1));
+
+      const affText =
+        user.role === "ผู้กำกับนักศึกษาวิชาทหาร"
+          ? "กองบัญชาการฝึก"
+          : `${formatYearLabel(user)} • หมวด ${user.platoon} หมู่ ${user.squad}`;
+      document.getElementById("currentUserBadge").textContent =
+        `${formatDisplayNamePlain(user, user)} (${user.role} • ${affText})`;
+
+      const canAddCadet = user.role !== "นักศึกษาวิชาทหาร";
+      document.getElementById("navAddCadet").classList.toggle("hidden", !canAddCadet);
+      document.getElementById("navManage").classList.toggle(
+        "hidden",
+        user.role !== "ผู้กำกับนักศึกษาวิชาทหาร"
+      );
+
+      updatePendingBadge();
+      switchPage("attendance");
+    }
+
+    function updatePendingBadge() {
+      const user = getCurrentUser();
+      const badge = document.getElementById("pendingVolBadge");
+      if (!user || user.role !== "ผู้กำกับนักศึกษาวิชาทหาร") {
+        badge.classList.add("hidden");
+        return;
+      }
+      const count = state.volunteers.filter((v) => v.status === "pending").length;
+      badge.textContent = count;
+      badge.classList.toggle("hidden", count === 0);
+    }
+
+    function switchPage(page) {
+      const pages = ["attendance", "addCadet", "volunteer", "profile", "manage"];
+      pages.forEach((p) => {
+        document.getElementById("page" + capitalize(p)).classList.toggle("hidden", p !== page);
+        const navBtn = document.getElementById("nav" + capitalize(p));
+        if (p === page) {
+          navBtn.classList.add("bg-olive-700", "text-white", "font-bold");
+          navBtn.classList.remove("text-slate-600", "hover:bg-olive-50", "font-semibold");
+        } else {
+          navBtn.classList.remove("bg-olive-700", "text-white", "font-bold");
+          navBtn.classList.add("text-slate-600", "hover:bg-olive-50", "font-semibold");
+        }
+      });
+
+      if (page === "attendance") renderAttendance();
+      if (page === "addCadet") renderAddCadetPage();
+      if (page === "volunteer") renderVolunteers();
+      if (page === "profile") renderProfile();
+      if (page === "manage") renderManage();
+    }
+
+    function capitalize(s) {
+      return s.charAt(0).toUpperCase() + s.slice(1);
+    }
+
+    // ATTENDANCE
+    function setSession(sess) {
+      state.session = sess;
+      saveState();
+      renderAttendance();
+    }
+
+    function canCheckUser(actor, target) {
+      if (target.role === "ผู้กำกับนักศึกษาวิชาทหาร") return false;
+      if (actor.role === "ผู้กำกับนักศึกษาวิชาทหาร" || actor.role === "หัวหน้ากองร้อย") {
+        return true;
+      }
+      if (actor.role === "หัวหน้าหมวด") {
+        return actor.platoon === target.platoon;
+      }
+      if (actor.role === "หัวหน้าหมู่") {
+        return actor.platoon === target.platoon && actor.squad === target.squad;
+      }
+      return false;
+    }
+
+    function renderAttendance() {
+      const actor = getCurrentUser();
+      const sess = state.session;
+      const fPlatoon = document.getElementById("filterPlatoon").value;
+      const fSquad = document.getElementById("filterSquad").value;
+      const fYear = document.getElementById("filterYear").value;
+
+      const mBtn = document.getElementById("sessionMorningBtn");
+      const eBtn = document.getElementById("sessionEveningBtn");
+      mBtn.className = sess === "morning"
+        ? "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-olive-700 text-white transition"
+        : "px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white transition";
+      eBtn.className = sess === "evening"
+        ? "px-3.5 py-1.5 rounded-lg text-xs font-bold bg-olive-700 text-white transition"
+        : "px-3.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:bg-white transition";
+      document.getElementById("sessionLabelText").textContent =
+        sess === "morning" ? "รอบเช้า" : "รอบเย็น";
+
+      const cadets = sortByCodeAsc(
+        state.users.filter((u) => {
+          if (u.role === "ผู้กำกับนักศึกษาวิชาทหาร") return false;
+          if (fPlatoon !== "all" && String(u.platoon) !== fPlatoon) return false;
+          if (fSquad !== "all" && String(u.squad) !== fSquad) return false;
+          if (fYear === "graduated") {
+            if (!u.graduated) return false;
+          } else if (fYear !== "all") {
+            if (u.graduated || String(u.year) !== fYear) return false;
+          }
+          return true;
+        })
+      );
+
+      const counts = { present: 0, absent: 0, leave: 0, late: 0, unset: 0 };
+      cadets.forEach((c) => {
+        const st = c.attendance?.[sess] || "unset";
+        counts[st] = (counts[st] || 0) + 1;
+      });
+
+      document.getElementById("attendanceStats").innerHTML = `
+        <div class="bg-olive-50 border border-olive-200 rounded-xl p-3">
+          <div class="text-xl font-extrabold text-olive-900">${cadets.length}</div>
+          <div class="text-xs text-slate-600">รายชื่อที่แสดง</div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+          <div class="text-xl font-extrabold text-emerald-800">${counts.present}</div>
+          <div class="text-xs text-emerald-700">มา</div>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl p-3">
+          <div class="text-xl font-extrabold text-amber-800">${counts.late}</div>
+          <div class="text-xs text-amber-700">สาย</div>
+        </div>
+        <div class="bg-sky-50 border border-sky-200 rounded-xl p-3">
+          <div class="text-xl font-extrabold text-sky-800">${counts.leave}</div>
+          <div class="text-xs text-sky-700">ลา</div>
+        </div>
+        <div class="bg-rose-50 border border-rose-200 rounded-xl p-3">
+          <div class="text-xl font-extrabold text-rose-800">${counts.absent}</div>
+          <div class="text-xs text-rose-700">ขาด</div>
+        </div>
+      `;
+
+      const tbody = document.getElementById("attendanceBody");
+      tbody.innerHTML = cadets.length
+        ? cadets
+            .map((c) => {
+              const st = c.attendance?.[sess] || "unset";
+              const editable = canCheckUser(actor, c);
+              const chipStyle =
+                st === "present"
+                  ? "bg-emerald-100 text-emerald-800"
+                  : st === "absent"
+                  ? "bg-rose-100 text-rose-800"
+                  : st === "leave"
+                  ? "bg-sky-100 text-sky-800"
+                  : st === "late"
+                  ? "bg-amber-100 text-amber-800"
+                  : "bg-slate-100 text-slate-600";
+
+              const controlHtml = editable
+                ? `<select onchange="changeAttendance('${c.id}', this.value)" class="px-2.5 py-1 border border-slate-300 rounded-lg bg-white text-xs font-semibold">
+                    <option value="unset" ${st === "unset" ? "selected" : ""}>ยังไม่เช็ค</option>
+                    <option value="present" ${st === "present" ? "selected" : ""}>มา</option>
+                    <option value="late" ${st === "late" ? "selected" : ""}>สาย</option>
+                    <option value="leave" ${st === "leave" ? "selected" : ""}>ลา</option>
+                    <option value="absent" ${st === "absent" ? "selected" : ""}>ขาด</option>
+                  </select>`
+                : `<span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold ${chipStyle}">${STATUS_LABELS[st]}</span>`;
+
+              return `
+                <tr class="hover:bg-olive-50/50 transition">
+                  <td class="py-2.5 px-3.5 font-bold text-olive-900">${escapeHtml(c.code)}</td>
+                  <td class="py-2.5 px-3.5 font-medium">${formatDisplayName(c, actor)}</td>
+                  <td class="py-2.5 px-3.5 text-xs text-slate-600">${escapeHtml(c.role)}</td>
+                  <td class="py-2.5 px-3.5 text-xs font-semibold">${escapeHtml(formatYearLabel(c))}</td>
+                  <td class="py-2.5 px-3.5 text-xs text-slate-600">หมวด ${c.platoon ?? "-"} / หมู่ ${c.squad ?? "-"}</td>
+                  <td class="py-2.5 px-3.5">${controlHtml}</td>
+                </tr>
+              `;
+            })
+            .join("")
+        : `<tr><td colspan="6" class="py-6 text-center text-xs text-slate-500">ไม่พบรายชื่อตามเงื่อนไขที่กรอง</td></tr>`;
+
+      const canConfirmAny = actor.role !== "นักศึกษาวิชาทหาร";
+      document.getElementById("confirmAttendanceBtn").classList.toggle("hidden", !canConfirmAny);
+      document.getElementById("attendancePermissionNote").textContent =
+        actor.role === "นักศึกษาวิชาทหาร"
+          ? "ตำแหน่งนักศึกษาวิชาทหารสามารถดูสถานะการเช็คชื่อได้อย่างเดียว"
+          : "เลือกสถานะในตารางแล้วกดปุ่มยืนยันบันทึกการมาเข้าเรียน";
+
+      const banner = document.getElementById("confirmBanner");
+      const info = state.lastConfirm?.[sess];
+      if (info) {
+        banner.classList.remove("hidden");
+        banner.textContent = `✓ ยืนยันบันทึกการมาเข้าเรียน (${sess === "morning" ? "รอบเช้า" : "รอบเย็น"}) แล้วโดย ${info.by} เมื่อเวลา ${info.at}`;
+      } else {
+        banner.classList.add("hidden");
+      }
+    }
+
+    function changeAttendance(userId, value) {
+      const actor = getCurrentUser();
+      const target = state.users.find((u) => u.id === userId);
+      if (!target || !canCheckUser(actor, target)) {
+        alert("คุณไม่มีสิทธิ์เช็คชื่อบุคคลนี้");
+        renderAttendance();
+        return;
+      }
+      target.attendance = target.attendance || { morning: "unset", evening: "unset" };
+      target.attendance[state.session] = value;
+      saveState();
+      renderAttendance();
+    }
+
+    function confirmAttendance() {
+      const actor = getCurrentUser();
+      if (actor.role === "นักศึกษาวิชาทหาร") return;
+      const now = new Date().toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit" });
+      state.lastConfirm[state.session] = {
+        by: `${actor.name} (${actor.role})`,
+        at: now
+      };
+      saveState();
+      renderAttendance();
+    }
+
+    // ADD CADET FOR LEADERS (หัวหน้าหมู่ / หัวหน้าหมวด / หัวหน้ากองร้อย / ผู้กำกับฯ)
+    function renderAddCadetPage() {
+      const actor = getCurrentUser();
+      if (!actor || actor.role === "นักศึกษาวิชาทหาร") return;
+
+      const roleSelect = document.getElementById("addRole");
+      const platoonSelect = document.getElementById("addPlatoon");
+      const squadSelect = document.getElementById("addSquad");
+      const noteEl = document.getElementById("addCadetScopeNote");
+
+      let allowedRoles = ["นักศึกษาวิชาทหาร"];
+      if (actor.role === "หัวหน้าหมู่") {
+        allowedRoles = ["นักศึกษาวิชาทหาร"];
+        platoonSelect.value = String(actor.platoon || 1);
+        squadSelect.value = String(actor.squad || 1);
+        platoonSelect.disabled = true;
+        squadSelect.disabled = true;
+        noteEl.textContent = `สิทธิ์หัวหน้าหมู่: เพิ่มรายชื่อนักศึกษาวิชาทหารในสังกัดหมวดที่ ${actor.platoon} หมู่ที่ ${actor.squad}`;
+      } else if (actor.role === "หัวหน้าหมวด") {
+        allowedRoles = ["นักศึกษาวิชาทหาร", "หัวหน้าหมู่"];
+        platoonSelect.value = String(actor.platoon || 1);
+        platoonSelect.disabled = true;
+        squadSelect.disabled = false;
+        noteEl.textContent = `สิทธิ์หัวหน้าหมวด: เพิ่มรายชื่อนักศึกษาวิชาทหารและหัวหน้าหมู่ในสังกัดหมวดที่ ${actor.platoon} (หมู่ 1–5)`;
+      } else if (actor.role === "หัวหน้ากองร้อย") {
+        allowedRoles = ["นักศึกษาวิชาทหาร", "หัวหน้าหมู่", "หัวหน้าหมวด"];
+        platoonSelect.disabled = false;
+        squadSelect.disabled = false;
+        noteEl.textContent = "สิทธิ์หัวหน้ากองร้อย: เพิ่มรายชื่อนักศึกษาวิชาทหาร หัวหน้าหมู่ และหัวหน้าหมวดได้ทุกหมวดและหมู่";
+      } else if (actor.role === "ผู้กำกับนักศึกษาวิชาทหาร") {
+        allowedRoles = ["นักศึกษาวิชาทหาร", "หัวหน้าหมู่", "หัวหน้าหมวด", "หัวหน้ากองร้อย"];
+        platoonSelect.disabled = false;
+        squadSelect.disabled = false;
+        noteEl.textContent = "สิทธิ์ผู้กำกับนักศึกษาวิชาทหาร: เพิ่มรายชื่อและกำหนดตำแหน่งได้ทุกหมวดและหมู่";
+      }
+
+      roleSelect.innerHTML = allowedRoles
+        .map((r) => `<option value="${r}">${r}</option>`)
+        .join("");
+
+      const subordinates = sortByCodeAsc(
+        state.users.filter((u) => {
+          if (u.role === "ผู้กำกับนักศึกษาวิชาทหาร") return false;
+          if (actor.role === "หัวหน้าหมู่") {
+            return u.platoon === actor.platoon && u.squad === actor.squad;
+          }
+          if (actor.role === "หัวหน้าหมวด") {
+            return u.platoon === actor.platoon;
+          }
+          return true;
+        })
+      );
+
+      document.getElementById("leaderSubordinateBody").innerHTML = subordinates
+        .map(
+          (u) => `
+          <tr class="hover:bg-olive-50/50 transition">
+            <td class="py-2 px-3 font-bold text-olive-900">${escapeHtml(u.code)}</td>
+            <td class="py-2 px-3 font-medium">${formatDisplayName(u, actor)}</td>
+            <td class="py-2 px-3 text-xs text-slate-600">${escapeHtml(u.role)}</td>
+            <td class="py-2 px-3 text-xs font-semibold">${escapeHtml(formatYearLabel(u))}</td>
+            <td class="py-2 px-3 text-xs text-slate-600">หมวด ${u.platoon} / หมู่ ${u.squad}</td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function handleLeaderAddCadet(e) {
+      e.preventDefault();
+      const actor = getCurrentUser();
+      if (!actor || actor.role === "นักศึกษาวิชาทหาร") return;
+
+      const code = document.getElementById("addCode").value.trim();
+      const name = document.getElementById("addName").value.trim();
+      const password = document.getElementById("addPassword").value.trim() || "1234";
+      const role = document.getElementById("addRole").value;
+      const year = Number(document.getElementById("addYear").value);
+      const platoon =
+        actor.role === "หัวหน้าหมู่" || actor.role === "หัวหน้าหมวด"
+          ? Number(actor.platoon)
+          : Number(document.getElementById("addPlatoon").value);
+      const squad =
+        actor.role === "หัวหน้าหมู่"
+          ? Number(actor.squad)
+          : Number(document.getElementById("addSquad").value);
+
+      if (state.users.some((u) => String(u.code).trim() === code)) {
+        alert("รหัสนักศึกษาวิชาทหารนี้มีอยู่ในระบบแล้ว");
+        return;
+      }
+
+      state.users.push({
+        id: "u-" + Date.now(),
+        code,
+        password,
+        name,
+        role,
+        year,
+        graduated: false,
+        platoon,
+        squad,
+        avatar: null,
+        attendance: { morning: "unset", evening: "unset" }
+      });
+
+      saveState();
+      document.getElementById("addCode").value = "";
+      document.getElementById("addName").value = "";
+      document.getElementById("addPassword").value = "1234";
+      document.getElementById("addCadetFeedback").textContent =
+        `✓ เพิ่ม "${name}" (รหัส ${code}) เรียบร้อยแล้ว`;
+      renderAddCadetPage();
+    }
+
+    // VOLUNTEER (MAX 5 PHOTOS)
+    function handleVolPhotosChange(e) {
+      const files = Array.from(e.target.files || []);
+      const remaining = 5 - draftPhotos.length;
+      if (remaining <= 0) {
+        alert("แนบรูปภาพได้สูงสุด 5 รูปต่อรายการ");
+        e.target.value = "";
+        return;
+      }
+      const picked = files.slice(0, remaining);
+      if (files.length > remaining) {
+        alert(`แนบได้สูงสุด 5 รูป ระบบรับเพิ่มอีก ${remaining} รูป`);
+      }
+
+      picked.forEach((file) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          draftPhotos.push(reader.result);
+          renderDraftPhotos();
+        };
+        reader.readAsDataURL(file);
+      });
+      e.target.value = "";
+    }
+
+    function renderDraftPhotos() {
+      document.getElementById("volPhotoCount").textContent = draftPhotos.length;
+      document.getElementById("volPhotoPreview").innerHTML = draftPhotos
+        .map(
+          (src, idx) => `
+          <div class="relative rounded-xl overflow-hidden border border-olive-200 aspect-[4/3] bg-white">
+            <img src="${src}" onclick="openLightbox('${src}')" class="w-full h-full object-cover cursor-zoom-in" />
+            <button type="button" onclick="removeDraftPhoto(${idx})" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-black/70 text-white text-xs font-bold flex items-center justify-center hover:bg-rose-600">×</button>
+          </div>
+        `
+        )
+        .join("");
+    }
+
+    function removeDraftPhoto(idx) {
+      draftPhotos.splice(idx, 1);
+      renderDraftPhotos();
+    }
+
+    function submitVolunteer(e) {
+      e.preventDefault();
+      const user = getCurrentUser();
+      const title = document.getElementById("volTitle").value.trim();
+      const desc = document.getElementById("volDesc").value.trim();
+      if (!title) return;
+
+      state.volunteers.unshift({
+        id: "v-" + Date.now(),
+        userId: user.id,
+        userName: user.name,
+        userCode: user.code,
+        title,
+        desc,
+        photos: draftPhotos.slice(0, 5),
+        status: "pending",
+        createdAt: new Date().toLocaleDateString("th-TH")
+      });
+
+      draftPhotos = [];
+      document.getElementById("volTitle").value = "";
+      document.getElementById("volDesc").value = "";
+      renderDraftPhotos();
+      saveState();
+      updatePendingBadge();
+      renderVolunteers();
+    }
+
+    function renderVolunteers() {
+      const actor = getCurrentUser();
+      const isDirector = actor.role === "ผู้กำกับนักศึกษาวิชาทหาร";
+      const listEl = document.getElementById("volunteerList");
+
+      if (!state.volunteers.length) {
+        listEl.innerHTML = `<p class="text-xs text-slate-500">ยังไม่มีรายการกิจกรรมจิตอาสา</p>`;
+        return;
+      }
+
+      listEl.innerHTML = state.volunteers
+        .map((v) => {
+          const ownerObj = state.users.find((u) => u.id === v.userId) || {
+            name: v.userName,
+            password: ""
+          };
+          const ownerDisplayHtml = formatDisplayName(ownerObj, actor);
+
+          const badgeClass =
+            v.status === "approved"
+              ? "bg-emerald-100 text-emerald-800"
+              : v.status === "rejected"
+              ? "bg-rose-100 text-rose-800"
+              : "bg-amber-100 text-amber-800";
+          const badgeText =
+            v.status === "approved"
+              ? "อนุมัติแล้ว"
+              : v.status === "rejected"
+              ? "ไม่อนุมัติ"
+              : "รอผู้กำกับ นศท. ตรวจสอบ";
+
+          const photosHtml = (v.photos || [])
+            .map(
+              (src) => `
+              <div class="rounded-xl overflow-hidden border border-olive-200 aspect-[4/3] bg-white">
+                <img src="${src}" onclick="openLightbox('${src}')" class="w-full h-full object-cover cursor-zoom-in hover:scale-105 transition" />
+              </div>
+            `
+            )
+            .join("");
+
+          const directorActions = isDirector
+            ? `<div class="mt-3 flex gap-2">
+                <button type="button" onclick="reviewVolunteer('${v.id}', 'approved')" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">อนุมัติ</button>
+                <button type="button" onclick="reviewVolunteer('${v.id}', 'rejected')" class="px-3 py-1.5 rounded-lg bg-rose-100 hover:bg-rose-200 text-rose-800 text-xs font-bold transition">ไม่อนุมัติ</button>
+              </div>`
+            : "";
+
+          return `
+            <div class="bg-olive-50/70 border border-olive-200 rounded-xl p-4">
+              <div class="flex flex-wrap items-start justify-between gap-2">
+                <div>
+                  <h4 class="font-bold text-slate-900 text-sm sm:text-base">${escapeHtml(v.title)}</h4>
+                  <p class="text-xs text-slate-500">โดย ${ownerDisplayHtml} (รหัส ${escapeHtml(v.userCode)}) • ${v.createdAt}</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${badgeClass}">${badgeText}</span>
+              </div>
+              ${v.desc ? `<p class="mt-2 text-xs sm:text-sm text-slate-700">${escapeHtml(v.desc)}</p>` : ""}
+              ${photosHtml ? `<div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 mt-3">${photosHtml}</div>` : `<p class="mt-2 text-xs text-slate-400">ไม่มีรูปภาพแนบ</p>`}
+              ${directorActions}
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function reviewVolunteer(volId, status) {
+      const actor = getCurrentUser();
+      if (actor.role !== "ผู้กำกับนักศึกษาวิชาทหาร") return;
+      const item = state.volunteers.find((v) => v.id === volId);
+      if (!item) return;
+      item.status = status;
+      saveState();
+      updatePendingBadge();
+      renderVolunteers();
+    }
+
+    // PROFILE
+    function renderProfile() {
+      const user = getCurrentUser();
+      const avatarBox = document.getElementById("profileAvatarBox");
+      avatarBox.innerHTML = user.avatar
+        ? `<img src="${user.avatar}" alt="รูปโปรไฟล์" class="w-full h-full object-cover" />`
+        : escapeHtml(user.name.slice(0, 1));
+
+      document.getElementById("profileName").innerHTML = formatDisplayName(user, user);
+      document.getElementById("profileMeta").textContent =
+        `รหัส นศท.: ${user.code} • ตำแหน่ง: ${user.role}` +
+        (user.role !== "ผู้กำกับนักศึกษาวิชาทหาร"
+          ? ` • ${formatYearLabel(user)} หมวด ${user.platoon} หมู่ ${user.squad}`
+          : "");
+
+      const myVols = state.volunteers.filter((v) => v.userId === user.id);
+      const approvedCount = myVols.filter((v) => v.status === "approved").length;
+
+      document.getElementById("profileStats").innerHTML = `
+        <div class="bg-olive-50 border border-olive-200 rounded-xl p-3">
+          <div class="text-lg font-extrabold text-olive-900">${STATUS_LABELS[user.attendance?.morning || "unset"]}</div>
+          <div class="text-xs text-slate-600">เช็คชื่อรอบเช้า</div>
+        </div>
+        <div class="bg-olive-50 border border-olive-200 rounded-xl p-3">
+          <div class="text-lg font-extrabold text-olive-900">${STATUS_LABELS[user.attendance?.evening || "unset"]}</div>
+          <div class="text-xs text-slate-600">เช็คชื่อรอบเย็น</div>
+        </div>
+        <div class="bg-olive-50 border border-olive-200 rounded-xl p-3">
+          <div class="text-lg font-extrabold text-olive-900">${myVols.length}</div>
+          <div class="text-xs text-slate-600">รายการจิตอาสาที่ส่ง</div>
+        </div>
+        <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-3">
+          <div class="text-lg font-extrabold text-emerald-800">${approvedCount}</div>
+          <div class="text-xs text-emerald-700">จิตอาสาที่อนุมัติแล้ว</div>
+        </div>
+      `;
+
+      const myPhotos = myVols.flatMap((v) => v.photos || []);
+      document.getElementById("profilePhotos").innerHTML = myPhotos.length
+        ? myPhotos
+            .map(
+              (src) => `
+              <div class="rounded-xl overflow-hidden border border-olive-200 aspect-[4/3] bg-white">
+                <img src="${src}" onclick="openLightbox('${src}')" class="w-full h-full object-cover cursor-zoom-in" />
+              </div>
+            `
+            )
+            .join("")
+        : `<p class="text-xs text-slate-500 col-span-full">ยังไม่มีรูปภาพกิจกรรมจิตอาสา</p>`;
+    }
+
+    function updateProfileAvatar(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const user = getCurrentUser();
+        user.avatar = reader.result;
+        saveState();
+        renderProfile();
+        renderApp();
+        switchPage("profile");
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // MANAGE, YEAR PROMOTION & GOOGLE SHEETS IMPORT (DIRECTOR ONLY)
+    function importFromGoogleSheets() {
+      const actor = getCurrentUser();
+      if (actor.role !== "ผู้กำกับนักศึกษาวิชาทหาร") return;
+
+      const raw = document.getElementById("sheetsInput").value.trim();
+      if (!raw) return;
+
+      const lines = raw.split(/\r?\n/).filter((l) => l.trim());
+      let added = 0;
+
+      lines.forEach((line, idx) => {
+        const cols = line.includes("\t") ? line.split("\t") : line.split(",");
+        const [code, name, password, year, platoon, squad, role] = cols.map((c) => (c || "").trim());
+        if (!code || !name) return;
+
+        if (state.users.some((u) => String(u.code).trim() === code)) {
+          return;
+        }
+
+        const matchedRole = ROLES.includes(role) ? role : "นักศึกษาวิชาทหาร";
+        const isDirector = matchedRole === "ผู้กำกับนักศึกษาวิชาทหาร";
+
+        state.users.push({
+          id: "u-imp-" + Date.now() + "-" + idx,
+          code,
+          password: password || "1234",
+          name,
+          role: matchedRole,
+          year: isDirector ? null : clampInt(year, 1, 5, 1),
+          graduated: false,
+          platoon: isDirector ? null : clampInt(platoon, 1, 2, 1),
+          squad: isDirector ? null : clampInt(squad, 1, 5, 1),
+          avatar: null,
+          attendance: { morning: "unset", evening: "unset" }
+        });
+        added++;
+      });
+
+      saveState();
+      document.getElementById("sheetsInput").value = "";
+      document.getElementById("importMsg").textContent = `นำเข้าสำเร็จ ${added} รายชื่อ`;
+      renderManage();
+    }
+
+    function clampInt(val, min, max, fallback) {
+      const n = parseInt(val, 10);
+      if (Number.isNaN(n)) return fallback;
+      return Math.min(max, Math.max(min, n));
+    }
+
+    function getSelectableManageUsers() {
+      return state.users.filter((u) => u.role !== "ผู้กำกับนักศึกษาวิชาทหาร");
+    }
+
+    function updateSelectedCountLabel() {
+      const selectableIds = new Set(getSelectableManageUsers().map((u) => u.id));
+      [...selectedManageIds].forEach((id) => {
+        if (!selectableIds.has(id)) selectedManageIds.delete(id);
+      });
+
+      document.getElementById("selectedCountLabel").textContent = `เลือกแล้ว ${selectedManageIds.size} คน`;
+      const selectAllCb = document.getElementById("selectAllCheckbox");
+      if (selectAllCb) {
+        selectAllCb.checked =
+          selectableIds.size > 0 && [...selectableIds].every((id) => selectedManageIds.has(id));
+      }
+    }
+
+    function toggleManageSelection(userId, checked) {
+      if (checked) {
+        selectedManageIds.add(userId);
+      } else {
+        selectedManageIds.delete(userId);
+      }
+      updateSelectedCountLabel();
+    }
+
+    function selectAllManageCadets(checked) {
+      const selectable = getSelectableManageUsers();
+      if (checked) {
+        selectable.forEach((u) => selectedManageIds.add(u.id));
+      } else {
+        selectedManageIds.clear();
+      }
+      renderManage();
+    }
+
+    function promoteSelectedCadets() {
+      const actor = getCurrentUser();
+      if (actor.role !== "ผู้กำกับนักศึกษาวิชาทหาร") return;
+
+      const targets = state.users.filter(
+        (u) => selectedManageIds.has(u.id) && u.role !== "ผู้กำกับนักศึกษาวิชาทหาร"
+      );
+
+      if (!targets.length) {
+        alert("กรุณาติ๊กเลือกรายชื่อนักเรียนที่ต้องการเลื่อนชั้นปีก่อน");
+        return;
+      }
+
+      const year5Targets = targets.filter((u) => !u.graduated && Number(u.year) >= 5);
+      let graduateYear5 = false;
+      if (year5Targets.length > 0) {
+        graduateYear5 = confirm(
+          `มีผู้ที่อยู่ชั้นปีที่ 5 จำนวน ${year5Targets.length} คน\nต้องการปรับเป็นผู้ "สำเร็จการฝึก (จบปี 5)" หรือไม่?\n(กด ตกลง = ปรับจบปี 5, กด ยกเลิก = ข้ามเฉพาะคนชั้นปีที่ 5)`
+        );
+      }
+
+      let promotedCount = 0;
+      let graduatedCount = 0;
+
+      targets.forEach((u) => {
+        if (u.graduated) return;
+        const currentYear = Number(u.year) || 1;
+        if (currentYear < 5) {
+          u.year = currentYear + 1;
+          promotedCount++;
+        } else if (graduateYear5) {
+          u.graduated = true;
+          graduatedCount++;
+        }
+      });
+
+      if (promotedCount === 0 && graduatedCount === 0) {
+        alert("ไม่มีรายชื่อที่ถูกเลื่อนชั้นปีในรอบนี้");
+        return;
+      }
+
+      saveState();
+      renderManage();
+      alert(
+        `อัปเดตสำเร็จ: เลื่อนชั้นปีขึ้นชั้นถัดไป ${promotedCount} คน` +
+          (graduatedCount > 0 ? ` และปรับสำเร็จการฝึก (จบปี 5) ${graduatedCount} คน` : "")
+      );
+    }
+
+    function renderManage() {
+      const actor = getCurrentUser();
+      if (actor.role !== "ผู้กำกับนักศึกษาวิชาทหาร") return;
+
+      const sorted = sortByCodeAsc(state.users);
+      document.getElementById("manageBody").innerHTML = sorted
+        .map((u) => {
+          const isSelf = u.id === actor.id;
+          const isDirectorRow = u.role === "ผู้กำกับนักศึกษาวิชาทหาร";
+          const isChecked = selectedManageIds.has(u.id);
+
+          const checkboxCell = isDirectorRow
+            ? `<span class="text-xs text-slate-400">-</span>`
+            : `<input type="checkbox" ${isChecked ? "checked" : ""} onchange="toggleManageSelection('${u.id}', this.checked)" class="rounded border-slate-300 text-olive-700 focus:ring-olive-600" />`;
+
+          const roleSelect = isSelf
+            ? `<span class="text-xs font-bold text-amber-800">${escapeHtml(u.role)}</span>`
+            : `<select onchange="changeUserRole('${u.id}', this.value)" class="px-2 py-1 border border-slate-300 rounded-lg bg-white text-xs font-medium">
+                ${ROLES.map(
+                  (r) => `<option value="${r}" ${u.role === r ? "selected" : ""}>${r}</option>`
+                ).join("")}
+              </select>`;
+
+          const deleteBtn = isSelf
+            ? `<span class="text-xs text-slate-400">บัญชีปัจจุบัน</span>`
+            : `<button type="button" onclick="deleteUser('${u.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">ลบรายชื่อ</button>`;
+
+          return `
+            <tr class="hover:bg-olive-50/50 transition">
+              <td class="py-2.5 px-3">${checkboxCell}</td>
+              <td class="py-2.5 px-3 font-bold text-olive-900">${escapeHtml(u.code)}</td>
+              <td class="py-2.5 px-3 font-medium">${formatDisplayName(u, actor)}</td>
+              <td class="py-2.5 px-3 text-xs font-semibold">${escapeHtml(formatYearLabel(u))}</td>
+              <td class="py-2.5 px-3 text-xs text-slate-600">${u.platoon && u.squad ? `หมวด ${u.platoon} / หมู่ ${u.squad}` : "-"}</td>
+              <td class="py-2.5 px-3">${roleSelect}</td>
+              <td class="py-2.5 px-3">${deleteBtn}</td>
+            </tr>
+          `;
+        })
+        .join("");
+
+      updateSelectedCountLabel();
+    }
+
+    function changeUserRole(userId, newRole) {
+      const actor = getCurrentUser();
+      if (actor.role !== "ผู้กำกับนักศึกษาวิชาทหาร" || userId === actor.id) return;
+      const target = state.users.find((u) => u.id === userId);
+      if (!target) return;
+
+      target.role = newRole;
+      if (newRole === "ผู้กำกับนักศึกษาวิชาทหาร") {
+        target.year = null;
+        target.graduated = false;
+        target.platoon = null;
+        target.squad = null;
+        selectedManageIds.delete(userId);
+      } else {
+        target.year = target.year ?? 1;
+        target.graduated = Boolean(target.graduated);
+        target.platoon = target.platoon ?? 1;
+        target.squad = target.squad ?? 1;
+      }
+      saveState();
+      renderManage();
+    }
+
+    function deleteUser(userId) {
+      const actor = getCurrentUser();
+      if (actor.role !== "ผู้กำกับนักศึกษาวิชาทหาร" || userId === actor.id) return;
+      const target = state.users.find((u) => u.id === userId);
+      if (!target) return;
+      if (!confirm(`ยืนยันการลบรายชื่อ "${target.name}" (${target.code}) ออกจากระบบ?`)) return;
+
+      state.users = state.users.filter((u) => u.id !== userId);
+      state.volunteers = state.volunteers.filter((v) => v.userId !== userId);
+      selectedManageIds.delete(userId);
+      saveState();
+      renderManage();
+    }
+
+    // LIGHTBOX & UTILS
+    function openLightbox(src) {
+      const lb = document.getElementById("lightbox");
+      document.getElementById("lightboxImg").src = src;
+      lb.classList.remove("hidden");
+      lb.classList.add("flex");
+    }
+
+    function closeLightbox() {
+      const lb = document.getElementById("lightbox");
+      lb.classList.add("hidden");
+      lb.classList.remove("flex");
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    // INIT
+    renderApp();
+  </script>
+</body>
+</html>
